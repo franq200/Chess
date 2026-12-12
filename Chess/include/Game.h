@@ -19,9 +19,9 @@ private:
 
 	Resolution GetResolution() const;
 
+	Gameplay m_gameplay;
 	IWindowPtr m_window;
 	IMousePtr m_mouse;
 	GameState m_gameState = GameState::playing;
-	Gameplay m_gameplay;
 };
 

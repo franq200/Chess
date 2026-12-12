@@ -25,6 +25,7 @@ public:
 		Left = 0,
 		Right
 	};
+	virtual ~IMouse() = default;
 	virtual bool IsButtonPressed(Button button) const = 0;
 	virtual Pos GetCellPosition(const IWindowPtr& window) = 0;
 	virtual Pos GetPixelPosition(const IWindowPtr& window) = 0;
