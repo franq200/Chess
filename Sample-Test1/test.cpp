@@ -143,6 +143,54 @@ TEST_F(GameTest, WindowClearAndDisplayFunctionsShouldBeCalledAsLongAsFunctionIsO
 	game.Update();
 }
 
+// Window events (e.g. clicking X) have to be handled no matter where the mouse is.
+// The X button lies on the title bar, so the mouse is outside of the board when it is clicked.
+class GameWindowEventsTest : public GameTest
+{
+protected:
+	void SetUp() override
+	{
+		ExpectTexturesLoaded();
+		ON_CALL(*black, GetFigures()).WillByDefault(testing::ReturnRef(m_noFigures));
+		ON_CALL(*white, IsAnyMovePossible(testing::_)).WillByDefault(testing::Return(true));
+		EXPECT_CALL(*windowMock, IsOpen()).WillOnce(testing::Return(true)).WillRepeatedly(testing::Return(false));
+	}
+
+	void SetMouseInWindow(bool isInWindow)
+	{
+		ON_CALL(*mouseMock, IsMouseInWindow(testing::_)).WillByDefault(testing::Return(isInWindow));
+	}
+
+	const FiguresVector m_noFigures;
+};
+
+TEST_F(GameWindowEventsTest, PollsEventsWhenMouseIsInsideWindow)
+{
+	SetMouseInWindow(true);
+	EXPECT_CALL(*windowMock, PollEvent(testing::_)).Times(testing::AtLeast(1));
+
+	Game game = createSut();
+	game.Update();
+}
+
+TEST_F(GameWindowEventsTest, PollsEventsWhenMouseIsOutsideWindow)
+{
+	SetMouseInWindow(false);
+	EXPECT_CALL(*windowMock, PollEvent(testing::_)).Times(testing::AtLeast(1));
+
+	Game game = createSut();
+	game.Update();
+}
+
+TEST_F(GameWindowEventsTest, DoesNotCloseWindowWhenThereAreNoEvents)
+{
+	SetMouseInWindow(true);
+	EXPECT_CALL(*windowMock, Close()).Times(0);
+
+	Game game = createSut();
+	game.Update();
+}
+
 struct GetCellIndexFixture : public ::testing::Test
 {
 };
@@ -219,3 +267,35 @@ protected:
 		return player;
 	}
 };
+
+// The window is 1000x1000 px, so valid pixels are 0..999 on both axes.
+// Pixel 1000 would give cell 8, which does not exist on the board (cells are 0..7).
+TEST(IsPixelInWindowTest, FirstPixelIsInside)
+{
+	EXPECT_TRUE(functions::IsPixelInWindow(Pos(0, 0)));
+}
+
+TEST(IsPixelInWindowTest, LastPixelIsInside)
+{
+	EXPECT_TRUE(functions::IsPixelInWindow(Pos(999, 999)));
+}
+
+TEST(IsPixelInWindowTest, PixelJustBehindRightEdgeIsOutside)
+{
+	EXPECT_FALSE(functions::IsPixelInWindow(Pos(1000, 500)));
+}
+
+TEST(IsPixelInWindowTest, PixelJustBehindBottomEdgeIsOutside)
+{
+	EXPECT_FALSE(functions::IsPixelInWindow(Pos(500, 1000)));
+}
+
+TEST(IsPixelInWindowTest, PixelJustBeforeLeftEdgeIsOutside)
+{
+	EXPECT_FALSE(functions::IsPixelInWindow(Pos(-1, 500)));
+}
+
+TEST(IsPixelInWindowTest, PixelJustAboveTopEdgeIsOutside)
+{
+	EXPECT_FALSE(functions::IsPixelInWindow(Pos(500, -1)));
+}

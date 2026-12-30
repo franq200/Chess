@@ -28,9 +28,7 @@ Pos Mouse::GetPixelPosition(const IWindowPtr& window)
 bool Mouse::IsMouseInWindow(const IWindowPtr& window) const
 {
 	sf::Vector2i mousePos = m_mouse.getPosition(*window->GetSfmlWindow());
-	bool isInXRange = mousePos.x >= 0 && mousePos.x <= size::windowSizeXPix;
-	bool isInYRange = mousePos.y >= 0 && mousePos.y <= size::windowSizeYPix;
-	return isInXRange && isInYRange;
+	return functions::IsPixelInWindow(Pos(mousePos.x, mousePos.y));
 }
 
 bool Mouse::WasButtonPressed(Button button) const

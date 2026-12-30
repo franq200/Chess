@@ -25,7 +25,6 @@ void Game::Update()
 		if (m_mouse->IsMouseInWindow(m_window))
 		{
 			m_mouse->Update(IMouse::UpdateType::current);
-			Events();
 			switch (m_gameState)
 			{
 			case GameState::playing:
@@ -40,6 +39,7 @@ void Game::Update()
 			}
 			m_mouse->Update(IMouse::UpdateType::previous);
 		}
+		Events();
 	}
 }
 

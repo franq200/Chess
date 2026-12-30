@@ -75,6 +75,7 @@ namespace functions
 	__declspec(dllexport) Pos GetCellPosFromPixelPos(Pos pos);
 
 	__declspec(dllexport) int GetCellIndex(Pos posIndex);
+	__declspec(dllexport) bool IsPixelInWindow(Pos pixelPos);
 
 	__declspec(dllexport) std::array<ICellPtr, 64> CreateCells();
 }

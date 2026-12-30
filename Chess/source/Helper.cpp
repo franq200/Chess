@@ -78,6 +78,13 @@ namespace functions
 		return posIndex.x + posIndex.y * 8;
 	}
 
+	bool IsPixelInWindow(Pos pixelPos)
+	{
+		bool isInXRange = pixelPos.x >= 0 && pixelPos.x < size::windowSizeXPix;
+		bool isInYRange = pixelPos.y >= 0 && pixelPos.y < size::windowSizeYPix;
+		return isInXRange && isInYRange;
+	}
+
 	std::array<ICellPtr, 64> CreateCells()
 	{
 		std::array<ICellPtr, 64> cells;
