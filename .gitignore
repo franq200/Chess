@@ -1,3 +1,5 @@
 *.vs
 x64
-Chess/SFML-2.6.0/
+
+# vcpkg - zaleznosci budowane lokalnie z vcpkg.json
+vcpkg_installed/

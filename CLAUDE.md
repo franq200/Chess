@@ -12,9 +12,23 @@ Gra w szachy w C++, SFML do grafiki, GoogleTest do testów i mocki
 
 
 ## Budowanie i Testy
-- Build: "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" Chess.sln /p:Configuration=Debug /p:Platform=x64
+- MSBuild znajdź przez vswhere (ścieżka do VS różni się między maszynami):
+  `$msbuild = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -prerelease -requires Microsoft.Component.MSBuild -find "MSBuild\Current\Bin\MSBuild.exe"`
+- Build: `& $msbuild Chess.sln /p:Configuration=Debug /p:Platform=x64`
 - Testy: .\x64\Debug\Sample-Test1.exe
 - Po każdej zmianie zbuduj projekt i uruchom testy
+
+## Zależności
+- Zależności zewnętrzne (SFML) deklaruje `vcpkg.json` w katalogu repo - vcpkg buduje je lokalnie
+  pod kompilator danej maszyny. Nie trzymamy bibliotek w repo i nie instalujemy ich ręcznie.
+- vcpkg jest częścią instalacji Visual Studio (komponent "vcpkg package manager"). Integrację
+  z MSBuildem trzymają `Vcpkg.props` / `Vcpkg.targets` w katalogu repo, importowane przez
+  wszystkie trzy projekty.
+- Wersje są przypięte przez `builtin-baseline` + `overrides` w `vcpkg.json`, żeby każda maszyna
+  dostała tę samą wersję. SFML jest przypięty do 2.6.2 - kod używa API SFML 2.x, a SFML 3 je złamał.
+- GoogleTest/GoogleMock nadal idzie przez NuGet (`Sample-Test1/packages.config`).
+- Pierwszy build na nowej maszynie buduje SFML ze źródeł (kilka minut). Żeby to przyspieszyć na
+  kolejnej maszynie, można ustawić `VCPKG_BINARY_SOURCES` na wspólny katalog z cache.
 
 ## Log błędów
 - Ścieżka: ai-log.md

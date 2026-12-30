@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Integracja vcpkg w trybie manifestu.
+
+  Zaleznosci deklaruje vcpkg.json w katalogu repozytorium - vcpkg pobiera je i buduje
+  pod kompilator danej maszyny, wiec nie trzeba trzymac bibliotek w repo ani instalowac
+  ich recznie. vcpkg jest czescia instalacji Visual Studio (komponent "vcpkg package
+  manager"), wiec na nowym komputerze nie trzeba nic dokladac.
+
+  Jesli masz wlasna kopie vcpkg, wskaz ja zmienna srodowiskowa VCPKG_ROOT.
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup Label="VcpkgDiscovery">
+    <VcpkgIntegrationDir Condition="'$(VcpkgIntegrationDir)' == '' And '$(VCPKG_ROOT)' != '' And Exists('$(VCPKG_ROOT)\scripts\buildsystems\msbuild\vcpkg.props')">$(VCPKG_ROOT)\scripts\buildsystems\msbuild\</VcpkgIntegrationDir>
+    <VcpkgIntegrationDir Condition="'$(VcpkgIntegrationDir)' == '' And Exists('$(VCInstallDir)vcpkg\scripts\buildsystems\msbuild\vcpkg.props')">$(VCInstallDir)vcpkg\scripts\buildsystems\msbuild\</VcpkgIntegrationDir>
+  </PropertyGroup>
+
+  <PropertyGroup Label="VcpkgSettings">
+    <VcpkgEnabled Condition="'$(Platform)' != 'x64'">false</VcpkgEnabled>
+    <VcpkgEnableManifest>true</VcpkgEnableManifest>
+    <VcpkgManifestInstall>true</VcpkgManifestInstall>
+    <VcpkgTriplet Condition="'$(Platform)' == 'x64'">x64-windows</VcpkgTriplet>
+  </PropertyGroup>
+
+  <Import Project="$(VcpkgIntegrationDir)vcpkg.props" Condition="'$(VcpkgIntegrationDir)' != ''" />
+
+  <Target Name="VcpkgIntegrationNotFound" BeforeTargets="PrepareForBuild" Condition="'$(VcpkgIntegrationDir)' == '' And '$(Platform)' == 'x64'">
+    <Error Text="Nie znaleziono vcpkg. Zainstaluj komponent 'vcpkg package manager' w Visual Studio Installer albo ustaw zmienna srodowiskowa VCPKG_ROOT na katalog z vcpkg." />
+  </Target>
+</Project>
