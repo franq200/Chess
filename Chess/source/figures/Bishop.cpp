@@ -2,7 +2,7 @@
 #include "figures/Bishop.h"
 #include "interface/IRectangleShape.h"
 
-Bishop::Bishop(const ITexture& texture, Pos pos, Size size) :Figure(texture, pos, size)
+Bishop::Bishop(PlayerColor color, const TexturesMap& textures, Pos pos) : Figure(color, "Bishop", textures, pos)
 {
     m_directions = {Pos(1, 1),Pos(1, -1),Pos(-1, 1),Pos(-1, -1)};
 }

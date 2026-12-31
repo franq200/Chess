@@ -1,7 +1,7 @@
 #include "figures/Queen.h"
 #include "interface/IRectangleShape.h"
 
-Queen::Queen(const ITexture& texture, Pos pos, Size size) :Figure(texture, pos, size)
+Queen::Queen(PlayerColor color, const TexturesMap& textures, Pos pos) : Figure(color, "Queen", textures, pos)
 {
     m_directions = {
             Pos(1, 0),

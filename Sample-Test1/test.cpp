@@ -449,6 +449,61 @@ TEST_F(BoardSetupTest, InvalidSetupThrows)
 	}
 }
 
+class PawnDirectionTest : public BoardSetupTest
+{
+protected:
+	Board CreateBoardWithPawn(PlayerColor color, Pos pos)
+	{
+		return CreateBoard({
+			{ FigureType::king, PlayerColor::white, Pos(7, 7) },
+			{ FigureType::king, PlayerColor::black, Pos(7, 0) },
+			{ FigureType::pawn, color, pos }
+		});
+	}
+};
+
+TEST_F(PawnDirectionTest, WhitePawnInTheMiddleMovesUpByOne)
+{
+	Board board = CreateBoardWithPawn(PlayerColor::white, Pos(4, 4));
+
+	EXPECT_TRUE(CanMove(board, PlayerColor::white, Pos(4, 4), Pos(4, 3)));
+	EXPECT_FALSE(CanMove(board, PlayerColor::white, Pos(4, 4), Pos(4, 2)));
+	EXPECT_FALSE(CanMove(board, PlayerColor::white, Pos(4, 4), Pos(4, 5)));
+}
+
+TEST_F(PawnDirectionTest, BlackPawnInTheMiddleMovesDownByOne)
+{
+	Board board = CreateBoardWithPawn(PlayerColor::black, Pos(4, 3));
+
+	EXPECT_TRUE(CanMove(board, PlayerColor::black, Pos(4, 3), Pos(4, 4)));
+	EXPECT_FALSE(CanMove(board, PlayerColor::black, Pos(4, 3), Pos(4, 5)));
+	EXPECT_FALSE(CanMove(board, PlayerColor::black, Pos(4, 3), Pos(4, 2)));
+}
+
+TEST_F(PawnDirectionTest, BlackPawnOnWhiteStartingRowMovesDown)
+{
+	Board board = CreateBoardWithPawn(PlayerColor::black, Pos(4, 6));
+
+	EXPECT_TRUE(CanMove(board, PlayerColor::black, Pos(4, 6), Pos(4, 7)));
+	EXPECT_FALSE(CanMove(board, PlayerColor::black, Pos(4, 6), Pos(4, 5)));
+}
+
+TEST_F(PawnDirectionTest, WhitePawnOnStartingRowCanMoveByTwo)
+{
+	Board board = CreateBoardWithPawn(PlayerColor::white, Pos(4, 6));
+
+	EXPECT_TRUE(CanMove(board, PlayerColor::white, Pos(4, 6), Pos(4, 5)));
+	EXPECT_TRUE(CanMove(board, PlayerColor::white, Pos(4, 6), Pos(4, 4)));
+}
+
+TEST_F(PawnDirectionTest, WhitePawnOnLastRowHasNoMoves)
+{
+	Board board = CreateBoardWithPawn(PlayerColor::white, Pos(4, 0));
+
+	EXPECT_FALSE(CanMove(board, PlayerColor::white, Pos(4, 0), Pos(4, 1)));
+	EXPECT_TRUE(FigureAt(whitePlayer, Pos(4, 0))->CalculatePossibleMoves(whitePlayer->GetFigures(), blackPlayer->GetFigures()).empty());
+}
+
 class PlayerTest : public BasicChessTests
 {
 protected:

@@ -1,7 +1,7 @@
 #include "figures/Rook.h"
 #include "interface/IRectangleShape.h"
 
-Rook::Rook(const ITexture& texture, Pos pos, Size size) : Figure(texture, pos, size)
+Rook::Rook(PlayerColor color, const TexturesMap& textures, Pos pos) : Figure(color, "Rook", textures, pos)
 {
     m_directions = {
            Pos(1, 0),

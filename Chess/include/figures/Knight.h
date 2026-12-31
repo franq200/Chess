@@ -8,7 +8,7 @@ class Knight : public Figure
 {
 public:
 	Knight() = default;
-	Knight(const ITexture& texture, Pos pos, Size size);
+	Knight(PlayerColor color, const TexturesMap& textures, Pos pos);
 	__declspec(dllexport) std::shared_ptr<IFigure> Clone() override;
 	__declspec(dllexport) FigureType GetType() const override;
 protected:

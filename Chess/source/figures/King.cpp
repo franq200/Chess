@@ -2,7 +2,7 @@
 #include "interface/IRectangleShape.h"
 #include "Helper.h"
 
-King::King(const ITexture& texture, Pos pos, Size size) :Figure(texture, pos, size)
+King::King(PlayerColor color, const TexturesMap& textures, Pos pos) : Figure(color, "King", textures, pos)
 {
     m_directions = {
             Pos(1, 0),

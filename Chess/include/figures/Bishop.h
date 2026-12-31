@@ -9,7 +9,7 @@ class Bishop : public Figure
 {
 public:
 	Bishop() = default;
-	Bishop(const ITexture& texture, Pos pos, Size size);
+	Bishop(PlayerColor color, const TexturesMap& textures, Pos pos);
 	__declspec(dllexport) std::shared_ptr<IFigure> Clone() override;
 	__declspec(dllexport) FigureType GetType() const override;
 protected:

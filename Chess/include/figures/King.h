@@ -6,7 +6,7 @@ class King : public Figure
 {
 public:
 	King() = default;
-	King(const ITexture& texture, Pos pos, Size size);
+	King(PlayerColor color, const TexturesMap& textures, Pos pos);
 	__declspec(dllexport) std::shared_ptr<IFigure> Clone() override;
 	__declspec(dllexport) FigureType GetType() const override;
 	__declspec(dllexport) bool IsKing() const override;

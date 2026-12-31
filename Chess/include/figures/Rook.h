@@ -6,7 +6,7 @@ class Rook: public Figure
 {
 public:
 	Rook() = default;
-	Rook(const ITexture& texture, Pos pos, Size size);
+	Rook(PlayerColor color, const TexturesMap& textures, Pos pos);
 	__declspec(dllexport) std::shared_ptr<IFigure> Clone() override;
 	__declspec(dllexport) FigureType GetType() const override;
 	__declspec(dllexport) bool IsRook() const override;

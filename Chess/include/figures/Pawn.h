@@ -14,14 +14,14 @@ class Pawn : public Figure
 {
 public:
 	Pawn() = default;
-	Pawn(const ITexture& texture, Pos pos, Size size);
+	Pawn(PlayerColor color, const TexturesMap& textures, Pos pos);
 	__declspec(dllexport) MoveExecutorPtr GenerateExecutor(Pos moveCell, const FiguresVector& currentPlayerFigures, const FiguresVector& opponentPlayerFigures) const override;
 	__declspec(dllexport) std::shared_ptr<IFigure> Clone() override;
 	__declspec(dllexport) FigureType GetType() const override;
 	__declspec(dllexport) bool IsPawn() const override;
 private:
 	bool IsPromotion(Pos moveCell);
-	void SetDirectionBasedOnStartingPos();
+	void SetDirection(PlayerColor color);
 	int8_t GetDirectionAsNumber() const;
 	MoveDirection m_dir = MoveDirection::unknown;
 	uint8_t m_startingHeight = 0;

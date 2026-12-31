@@ -1,7 +1,7 @@
 #include "figures/Knight.h"
 #include "interface/IRectangleShape.h"
 
-Knight::Knight(const ITexture& texture, Pos pos, Size size) :Figure(texture, pos, size)
+Knight::Knight(PlayerColor color, const TexturesMap& textures, Pos pos) : Figure(color, "Knight", textures, pos)
 {
     m_directions = {
            Pos(2, 1),

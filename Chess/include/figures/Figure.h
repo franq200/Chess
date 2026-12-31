@@ -1,7 +1,9 @@
 #pragma once
 #include "interface/IFigure.h"
+#include "interface/IBoard.h"
 #include "Helper.h"
 #include <memory>
+#include <string>
 #include <vector>
 #include "RectangleShape.h"
 
@@ -15,7 +17,7 @@ class Figure : public IFigure
 public:
 	__declspec(dllexport) Figure() = default;
 	virtual ~Figure() override = default;
-	__declspec(dllexport) Figure(const ITexture& texture, Pos pos, Size size);
+	__declspec(dllexport) Figure(PlayerColor color, const std::string& name, const TexturesMap& textures, Pos pos);
 	__declspec(dllexport) bool IsInRange(Pos mousePos) override;
 	__declspec(dllexport) void SetOutlineThickness(int thickness) override;
 	__declspec(dllexport) void SetOutlineColor(Color color) override;

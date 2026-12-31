@@ -77,16 +77,14 @@ namespace
 
 	IFigurePtr CreateFigure(const FigureSetup& figure, const TexturesMap& textures)
 	{
-		const Size size = Size(size::cellSizeXPix, size::cellSizeYPix);
-		const std::string color = figure.color == PlayerColor::white ? "white" : "black";
 		switch (figure.type)
 		{
-		case FigureType::pawn: return std::make_shared<Pawn>(*textures.at(color + "Pawn"), figure.pos, size);
-		case FigureType::rook: return std::make_shared<Rook>(*textures.at(color + "Rook"), figure.pos, size);
-		case FigureType::knight: return std::make_shared<Knight>(*textures.at(color + "Knight"), figure.pos, size);
-		case FigureType::bishop: return std::make_shared<Bishop>(*textures.at(color + "Bishop"), figure.pos, size);
-		case FigureType::queen: return std::make_shared<Queen>(*textures.at(color + "Queen"), figure.pos, size);
-		case FigureType::king: return std::make_shared<King>(*textures.at(color + "King"), figure.pos, size);
+		case FigureType::pawn: return std::make_shared<Pawn>(figure.color, textures, figure.pos);
+		case FigureType::rook: return std::make_shared<Rook>(figure.color, textures, figure.pos);
+		case FigureType::knight: return std::make_shared<Knight>(figure.color, textures, figure.pos);
+		case FigureType::bishop: return std::make_shared<Bishop>(figure.color, textures, figure.pos);
+		case FigureType::queen: return std::make_shared<Queen>(figure.color, textures, figure.pos);
+		case FigureType::king: return std::make_shared<King>(figure.color, textures, figure.pos);
 		default: throw(std::exception("unknown figure type"));
 		}
 	}

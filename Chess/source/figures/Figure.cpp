@@ -7,13 +7,14 @@
 #include "interface/IPlayer.h"
 #include "Board.h"
 
-Figure::Figure(const ITexture& texture, Pos pos, Size size)
+Figure::Figure(PlayerColor color, const std::string& name, const TexturesMap& textures, Pos pos)
 {
     m_startingPos = pos;
     m_figureShape.SetOutlineColor(Color(50, 50, 150));
-    m_figureShape.SetTexture(texture);
+    const std::string colorName = color == PlayerColor::white ? "white" : "black";
+    m_figureShape.SetTexture(*textures.at(colorName + name));
     SetPixelPosition(functions::GetPixelPosFromCellPos(pos));
-    m_figureShape.SetSize(size);
+    m_figureShape.SetSize(Size(size::cellSizeXPix, size::cellSizeYPix));
 }
 
 bool Figure::IsInRange(Pos mousePos)

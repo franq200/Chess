@@ -1,11 +1,9 @@
 #include "figures/Pawn.h"
 #include "interface/IRectangleShape.h"
 
-Pawn::Pawn(const ITexture& texture, Pos pos, Size size) :Figure(texture, pos, size)
+Pawn::Pawn(PlayerColor color, const TexturesMap& textures, Pos pos) : Figure(color, "Pawn", textures, pos)
 {
-    if (m_dir == MoveDirection::unknown) {
-        SetDirectionBasedOnStartingPos();
-    }
+    SetDirection(color);
 }
 
 
@@ -77,8 +75,8 @@ bool Pawn::IsPawn() const
     return true;
 }
 
-void Pawn::SetDirectionBasedOnStartingPos() {
-    if (GetPosition().y == 6) {
+void Pawn::SetDirection(PlayerColor color) {
+    if (color == PlayerColor::white) {
         m_directions = {
             Pos(0, -1),
             Pos(0, 2 * -1),
