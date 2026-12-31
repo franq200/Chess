@@ -208,6 +208,7 @@
       <Filter>GameFiles\Figures\King</Filter>
     </ClInclude>
     <ClInclude Include="include\IMoveExecutor.h" />
+    <ClInclude Include="include\FigureType.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="ChessDiagram.cd" />

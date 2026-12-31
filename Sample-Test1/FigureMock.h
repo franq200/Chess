@@ -11,6 +11,7 @@ public:
     MOCK_METHOD(void, Draw, (IWindowPtr& window), (override));
     MOCK_METHOD(void, SetPixelPosition, (Pos pos), (override));
     MOCK_METHOD(Pos, GetPosition, (), (const, override));
+    MOCK_METHOD(FigureType, GetType, (), (const, override));
     MOCK_METHOD(std::vector<MoveExecutorPtr>, CalculatePossibleMoves, (const FiguresVector& currentPlayerFigures, const FiguresVector& opponentPlayerFigures), (override));
     MOCK_METHOD(void, SetShapePos, (const Pos& tempPos), (override));
     MOCK_METHOD(void, RestorePositionBeforeAnimation, (), (override));

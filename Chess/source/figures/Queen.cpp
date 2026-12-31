@@ -20,6 +20,11 @@ std::shared_ptr<IFigure> Queen::Clone()
     return std::make_shared<Queen>(*this);
 }
 
+FigureType Queen::GetType() const
+{
+    return FigureType::queen;
+}
+
 bool Queen::IsMoveAllowedForThisFigure(Pos destinationCell, const FiguresVector& currentPlayerFigures, const FiguresVector& opponentPlayerFigures) const
 {
     Pos pos = GetPosition();

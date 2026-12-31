@@ -61,7 +61,9 @@ if ($LASTEXITCODE -eq 0) { .\x64\Debug\Sample-Test1.exe }
 
 `StandardSetupUsesTextureOfEachFigure`: przed `CreateFigures` ustaw `EXPECT_CALL(..., GetTexture()).Times(n)` dla prefiksów `white` i `black`: `Pawn` 8, `Rook` 2, `Knight` 2, `Bishop` 2, `Queen` 1, `King` 1.
 
-- [ ] **Step 3:** Zbuduj i uruchom testy. Oczekiwane: 26 testów przechodzi, **bez żadnej zmiany w `Chess/`**. Jeśli nowy test nie przechodzi, popraw test, nie grę.
+> **Zmiana po review:** rodzaj figury podaje `IFigure::GetType()` (`Chess/include/FigureType.h`), a test porównuje całą planszę narysowaną przez `std::string DrawBoard(const Board& board)`: białe wielkimi literami, czarne małymi, `.` to puste pole. Zastępuje to tabelę powyżej.
+
+- [ ] **Step 3:** Zbuduj i uruchom testy. Oczekiwane: 26 testów przechodzi; w `Chess/` doszło tylko `GetType()`. Jeśli nowy test nie przechodzi, popraw test, nie grę.
 
 ---
 
@@ -77,7 +79,6 @@ if ($LASTEXITCODE -eq 0) { .\x64\Debug\Sample-Test1.exe }
 - Produces:
 
 ```cpp
-enum class FigureType : uint8_t { pawn, rook, knight, bishop, queen, king };
 struct FigureSetup { FigureType type; PlayerColor color; Pos pos; };
 
 __declspec(dllexport) Board(std::array<ICellPtr, 64> cells, TexturesMap& textures);
@@ -86,7 +87,7 @@ __declspec(dllexport) Board(std::array<ICellPtr, 64> cells, TexturesMap& texture
 
 W fixture: `Board CreateBoard(std::vector<FigureSetup> setup)`, które woła też `CreateFigures`, oraz `bool CanMove(Board& board, PlayerColor color, Pos from, Pos to)`, czyli `SetCurrentFigure(from, color)` i wynik `IsMovePossible(to)`.
 
-- [ ] **Step 1:** Utwórz `FigureSetup.h` (dołącza `Helper.h` i `interface/IBoard.h`), dodaj go jako `ClInclude` do `.vcxproj` i `.filters` obok `IMoveExecutor.h`. Zadeklaruj nowy konstruktor w `Board.h`, a w `Board.cpp` tymczasowo ignoruj `setup`, żeby testy się linkowały.
+- [ ] **Step 1:** Utwórz `FigureSetup.h` (dołącza `Helper.h`, `FigureType.h` i `interface/IBoard.h`), dodaj go jako `ClInclude` do `.vcxproj` i `.filters` obok `IMoveExecutor.h`. Zadeklaruj nowy konstruktor w `Board.h`, a w `Board.cpp` tymczasowo ignoruj `setup`, żeby testy się linkowały.
 
 - [ ] **Step 2:** Dodaj testy:
 

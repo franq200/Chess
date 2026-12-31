@@ -16,6 +16,11 @@ std::shared_ptr<IFigure> Rook::Clone()
     return std::make_shared<Rook>(*this);
 }
 
+FigureType Rook::GetType() const
+{
+    return FigureType::rook;
+}
+
 bool Rook::IsRook() const
 {
     return true;

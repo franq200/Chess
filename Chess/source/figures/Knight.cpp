@@ -20,6 +20,11 @@ std::shared_ptr<IFigure> Knight::Clone()
     return std::make_shared<Knight>(*this);
 }
 
+FigureType Knight::GetType() const
+{
+    return FigureType::knight;
+}
+
 bool Knight::IsMoveAllowedForThisFigure(Pos destinationCell, const FiguresVector& currentPlayerFigures, const FiguresVector& opponentPlayerFigures) const
 {
     Pos pos = GetPosition();

@@ -67,6 +67,11 @@ std::shared_ptr<IFigure> Pawn::Clone()
     return std::make_shared<Pawn>(*this);
 }
 
+FigureType Pawn::GetType() const
+{
+    return FigureType::pawn;
+}
+
 bool Pawn::IsPawn() const
 {
     return true;

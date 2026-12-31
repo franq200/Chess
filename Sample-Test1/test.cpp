@@ -273,37 +273,43 @@ protected:
 		return nullptr;
 	}
 
-	// The number of moves on an empty board tells apart figures which have no Is...() method.
-	void ExpectFigureWithMoves(const IPlayerPtr& player, Pos pos, size_t movesOnEmptyBoard)
+	char GetFigureSymbol(const IFigure& figure)
 	{
-		IFigurePtr figure = FigureAt(player, pos);
-		ASSERT_TRUE(figure != nullptr) << "no figure at " << pos.x << "," << pos.y;
-		EXPECT_EQ(figure->CalculatePossibleMoves({}, {}).size(), movesOnEmptyBoard) << "figure at " << pos.x << "," << pos.y;
+		switch (figure.GetType())
+		{
+		case FigureType::pawn: return 'p';
+		case FigureType::rook: return 'r';
+		case FigureType::knight: return 'n';
+		case FigureType::bishop: return 'b';
+		case FigureType::queen: return 'q';
+		case FigureType::king: return 'k';
+		default: return '?';
+		}
 	}
 
-	void ExpectStandardFigures(const IPlayerPtr& player, int16_t figuresRow, int16_t pawnsRow)
+	// Draws the board as seen in the window. White figures are uppercase, black are lowercase, '.' is an empty cell.
+	std::string DrawBoard(const Board& board)
 	{
-		const size_t knightMoves = 3;
-		const size_t bishopMoves = 7;
-		const size_t rookMoves = 14;
-		const size_t queenMoves = 21;
-		const size_t kingMoves = 5;
-
-		EXPECT_EQ(player->GetFigures().size(), 16);
-		ExpectFigureWithMoves(player, Pos(0, figuresRow), rookMoves);
-		ExpectFigureWithMoves(player, Pos(1, figuresRow), knightMoves);
-		ExpectFigureWithMoves(player, Pos(2, figuresRow), bishopMoves);
-		ExpectFigureWithMoves(player, Pos(3, figuresRow), queenMoves);
-		ExpectFigureWithMoves(player, Pos(4, figuresRow), kingMoves);
-		ExpectFigureWithMoves(player, Pos(5, figuresRow), bishopMoves);
-		ExpectFigureWithMoves(player, Pos(6, figuresRow), knightMoves);
-		ExpectFigureWithMoves(player, Pos(7, figuresRow), rookMoves);
-		for (int16_t x = 0; x < 8; x++)
+		std::string drawing;
+		for (int16_t y = 0; y < 8; y++)
 		{
-			IFigurePtr pawn = FigureAt(player, Pos(x, pawnsRow));
-			ASSERT_TRUE(pawn != nullptr) << "no figure at " << x << "," << pawnsRow;
-			EXPECT_TRUE(pawn->IsPawn());
+			for (int16_t x = 0; x < 8; x++)
+			{
+				const Pos cell(x, y);
+				char symbol = '.';
+				if (board.IsCellOccupied(cell, whitePlayer))
+				{
+					symbol = static_cast<char>(std::toupper(GetFigureSymbol(*FigureAt(whitePlayer, cell))));
+				}
+				else if (board.IsCellOccupied(cell, blackPlayer))
+				{
+					symbol = GetFigureSymbol(*FigureAt(blackPlayer, cell));
+				}
+				drawing += symbol;
+			}
+			drawing += '\n';
 		}
+		return drawing;
 	}
 
 	void ExpectTextureUsed(const std::string& name, int times)
@@ -320,17 +326,17 @@ TEST_F(BoardSetupTest, StandardSetupHasAllFiguresOnTheirCells)
 	Board board(functions::CreateCells(), texturesMock);
 	board.CreateFigures(texturesMock, whitePlayer, blackPlayer);
 
-	ExpectStandardFigures(whitePlayer, 7, 6);
-	ExpectStandardFigures(blackPlayer, 0, 1);
-	EXPECT_TRUE(FigureAt(whitePlayer, Pos(4, 7))->IsKing());
-	EXPECT_TRUE(FigureAt(blackPlayer, Pos(4, 0))->IsKing());
-	for (int16_t x = 0; x < 8; x++)
-	{
-		EXPECT_TRUE(board.IsCellOccupied(Pos(x, 7), whitePlayer));
-		EXPECT_TRUE(board.IsCellOccupied(Pos(x, 6), whitePlayer));
-		EXPECT_TRUE(board.IsCellOccupied(Pos(x, 1), blackPlayer));
-		EXPECT_TRUE(board.IsCellOccupied(Pos(x, 0), blackPlayer));
-	}
+	EXPECT_EQ(DrawBoard(board),
+		"rnbqkbnr\n"
+		"pppppppp\n"
+		"........\n"
+		"........\n"
+		"........\n"
+		"........\n"
+		"PPPPPPPP\n"
+		"RNBQKBNR\n");
+	EXPECT_EQ(whitePlayer->GetFigures().size(), 16);
+	EXPECT_EQ(blackPlayer->GetFigures().size(), 16);
 }
 
 TEST_F(BoardSetupTest, StandardSetupUsesTextureOfEachFigure)

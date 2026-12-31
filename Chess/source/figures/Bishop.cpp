@@ -12,6 +12,11 @@ std::shared_ptr<IFigure> Bishop::Clone()
     return std::make_shared<Bishop>(*this);
 }
 
+FigureType Bishop::GetType() const
+{
+    return FigureType::bishop;
+}
+
 bool Bishop::IsMoveAllowedForThisFigure(Pos destinationCell, const FiguresVector& currentPlayerFigures, const FiguresVector& opponentPlayerFigures) const
 {
     Pos pos = GetPosition();

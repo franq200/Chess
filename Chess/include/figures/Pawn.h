@@ -17,6 +17,7 @@ public:
 	Pawn(const ITexture& texture, Pos pos, Size size);
 	__declspec(dllexport) MoveExecutorPtr GenerateExecutor(Pos moveCell, const FiguresVector& currentPlayerFigures, const FiguresVector& opponentPlayerFigures) const override;
 	__declspec(dllexport) std::shared_ptr<IFigure> Clone() override;
+	__declspec(dllexport) FigureType GetType() const override;
 	__declspec(dllexport) bool IsPawn() const override;
 private:
 	bool IsPromotion(Pos moveCell);

@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include "Helper.h"
+#include "FigureType.h"
 
 class IMoveExecutor;
 class IWindow;
@@ -22,6 +23,7 @@ public:
 	virtual void Draw(IWindowPtr& window) = 0;
 	virtual void SetPixelPosition(Pos pos) = 0;
 	virtual Pos GetPosition() const = 0;
+	virtual FigureType GetType() const = 0;
 	virtual std::vector<MoveExecutorPtr> CalculatePossibleMoves(const FiguresVector& currentPlayerFigures, const FiguresVector& opponentPlayerFigures) = 0;
 	virtual void SetShapePos(const Pos& tempPos) = 0;
 	virtual void RestorePositionBeforeAnimation() = 0;

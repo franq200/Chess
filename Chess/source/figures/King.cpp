@@ -21,6 +21,11 @@ std::shared_ptr<IFigure> King::Clone()
     return std::make_shared<King>(*this);
 }
 
+FigureType King::GetType() const
+{
+    return FigureType::king;
+}
+
 bool King::IsKing() const
 {
     return true;

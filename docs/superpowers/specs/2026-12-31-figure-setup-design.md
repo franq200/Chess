@@ -32,12 +32,14 @@ King(PlayerColor color, const TexturesMap& textures, Pos pos);
 - Kierunek i rząd startowy piona wynikają z koloru: biały idzie w górę z rzędu `y == 6`,
   czarny w dół z rzędu `y == 1`. Ruch o 2 pola jest możliwy tylko z rzędu startowego.
 
+### Rodzaj figury
+`IFigure` ma metodę `virtual FigureType GetType() const = 0;`, a każda figura zwraca swój rodzaj.
+`FigureType` jest w osobnym pliku `Chess/include/FigureType.h`. `IsKing()`, `IsRook()` i `IsPawn()` zostają.
+
 ### Ustawienie
 Nowy plik `Chess/include/FigureSetup.h`:
 
 ```cpp
-enum class FigureType : uint8_t { pawn, rook, knight, bishop, queen, king };
-
 struct FigureSetup
 {
 	FigureType type;
@@ -66,7 +68,8 @@ stoją na tym samym polu albo pozycja jest poza planszą. Bez tego brak króla k
 Po zmianach: build, wszystkie testy i ręczne sprawdzenie, że gra startuje i wygląda jak wcześniej.
 
 ## Pliki
-- `Chess/include/FigureSetup.h` (nowy, dodany do `Chess.vcxproj` i `.filters`)
+- `Chess/include/FigureType.h` i `Chess/include/FigureSetup.h` (nowe, dodane do `Chess.vcxproj` i `.filters`)
 - `Board.h`, `Board.cpp`
 - `Figure`, `Pawn`, `Rook`, `Knight`, `Bishop`, `Queen`, `King`: pliki `.h` i `.cpp`
-- `Sample-Test1/test.cpp`
+- `Chess/include/interface/IFigure.h`
+- `Sample-Test1/test.cpp`, `Sample-Test1/FigureMock.h`
