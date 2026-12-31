@@ -314,7 +314,7 @@ protected:
 
 	void ExpectTextureUsed(const std::string& name, int times)
 	{
-		EXPECT_CALL(dynamic_cast<TextureMock&>(*texturesMock.at(name)), GetTexture()).Times(times).WillRepeatedly(testing::Return(nullptr));
+		EXPECT_CALL(dynamic_cast<TextureMock&>(*texturesMock.at(name)), GetTexture()).Times(times);
 	}
 
 	Board CreateBoard(const std::vector<FigureSetup>& setup)
@@ -389,6 +389,24 @@ TEST_F(BoardSetupTest, CustomSetupHasOnlyGivenFigures)
 	EXPECT_EQ(blackPlayer->GetFigures().size(), 1);
 }
 
+// Each player has different figures here, so swapped colors of textures are detected.
+TEST_F(BoardSetupTest, FiguresUseTexturesOfTheirColor)
+{
+	ExpectTextureUsed("whiteKing", 1);
+	ExpectTextureUsed("whiteQueen", 1);
+	ExpectTextureUsed("whiteRook", 0);
+	ExpectTextureUsed("blackKing", 1);
+	ExpectTextureUsed("blackQueen", 0);
+	ExpectTextureUsed("blackRook", 1);
+
+	CreateBoard({
+		{ FigureType::king, PlayerColor::white, Pos(4, 7) },
+		{ FigureType::queen, PlayerColor::white, Pos(3, 7) },
+		{ FigureType::king, PlayerColor::black, Pos(4, 0) },
+		{ FigureType::rook, PlayerColor::black, Pos(0, 0) }
+	});
+}
+
 // White rook on e2 stands between its king on e1 and black rook on e8.
 class PinnedRookTest : public BoardSetupTest
 {
@@ -427,6 +445,8 @@ TEST_F(PinnedRookTest, TakingRemovesFigureFromOpponent)
 		"........\n"
 		"....K...\n");
 	EXPECT_EQ(blackPlayer->GetFigures().size(), 1);
+	// The taken rook must not give check any more, so the king can enter its line.
+	EXPECT_TRUE(CanMove(board, PlayerColor::white, Pos(4, 7), Pos(4, 6)));
 }
 
 TEST_F(BoardSetupTest, InvalidSetupThrows)
@@ -439,8 +459,10 @@ TEST_F(BoardSetupTest, InvalidSetupThrows)
 		{ "no black king", { whiteKing } },
 		{ "two white kings", { whiteKing, blackKing, { FigureType::king, PlayerColor::white, Pos(0, 7) } } },
 		{ "two figures on one cell", { whiteKing, blackKing, { FigureType::rook, PlayerColor::white, Pos(4, 0) } } },
-		{ "x outside of the board", { whiteKing, blackKing, { FigureType::rook, PlayerColor::white, Pos(8, 0) } } },
-		{ "y outside of the board", { whiteKing, blackKing, { FigureType::rook, PlayerColor::white, Pos(0, -1) } } }
+		{ "x too small", { whiteKing, blackKing, { FigureType::rook, PlayerColor::white, Pos(-1, 0) } } },
+		{ "x too big", { whiteKing, blackKing, { FigureType::rook, PlayerColor::white, Pos(8, 0) } } },
+		{ "y too small", { whiteKing, blackKing, { FigureType::rook, PlayerColor::white, Pos(0, -1) } } },
+		{ "y too big", { whiteKing, blackKing, { FigureType::rook, PlayerColor::white, Pos(0, 8) } } }
 	};
 
 	for (const auto& [name, setup] : invalidSetups)
@@ -494,6 +516,14 @@ TEST_F(PawnDirectionTest, WhitePawnOnStartingRowCanMoveByTwo)
 
 	EXPECT_TRUE(CanMove(board, PlayerColor::white, Pos(4, 6), Pos(4, 5)));
 	EXPECT_TRUE(CanMove(board, PlayerColor::white, Pos(4, 6), Pos(4, 4)));
+}
+
+TEST_F(PawnDirectionTest, BlackPawnOnStartingRowCanMoveByTwo)
+{
+	Board board = CreateBoardWithPawn(PlayerColor::black, Pos(4, 1));
+
+	EXPECT_TRUE(CanMove(board, PlayerColor::black, Pos(4, 1), Pos(4, 2)));
+	EXPECT_TRUE(CanMove(board, PlayerColor::black, Pos(4, 1), Pos(4, 3)));
 }
 
 TEST_F(PawnDirectionTest, WhitePawnOnLastRowHasNoMoves)
