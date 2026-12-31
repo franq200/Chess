@@ -182,6 +182,7 @@
     <ClInclude Include="include/Mouse.h" />
     <ClInclude Include="include\IMoveExecutor.h" />
     <ClInclude Include="include\FigureType.h" />
+    <ClInclude Include="include\FigureSetup.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="ChessDiagram.cd" />

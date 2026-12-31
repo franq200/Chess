@@ -7,6 +7,7 @@
 #include <string>
 #include <optional>
 #include "Helper.h"
+#include "FigureSetup.h"
 
 class ICell;
 using ICellPtr = std::unique_ptr<ICell>;
@@ -25,6 +26,7 @@ class Board : public IBoard
 public:
 	//__declspec(dllexport) Board() = default;
 	__declspec(dllexport) Board(std::array < ICellPtr, 64> cells, TexturesMap& textures);
+	__declspec(dllexport) Board(std::array < ICellPtr, 64> cells, TexturesMap& textures, std::vector<FigureSetup> setup);
 
 	__declspec(dllexport) bool IsCellOccupied(Pos mouseCell, const IPlayerPtr& currentPlayer) const override;
 	__declspec(dllexport) bool IsMovePossible(Pos mouseCell) const override;
@@ -52,13 +54,12 @@ private:
 	void UpdatePossibleMoves(PlayerColor currentPlayer);
 	void RemoveHighlights();
 	void CreateBoard(std::array < ICellPtr, 64>& cells);
-	void CreateWhite(TexturesMap& textures);
-	void CreateBlack(TexturesMap& textures);
 	void DrawCells(IWindowPtr& window);
 	void DrawFiguresAndHighlights(IWindowPtr& window);
 	IFigurePtr GetCurrentKing(PlayerColor currentPlayer) const;
 	void RemoveForbiddenMoves(MoveExecutors& possibleMoves, const IFigurePtr& currentFigure, const IFigurePtr& currentKing, const FiguresVector& opponentFigures, const FiguresVector& currentPlayerFigures);
 
+	std::vector<FigureSetup> m_setup;
 	Cells m_board;
 	FiguresMap m_figures;
 	IFigurePtr m_whiteKing;

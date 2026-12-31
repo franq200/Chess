@@ -1,4 +1,5 @@
 #include "Board.h"
+#include <algorithm>
 #include "interface/IPlayer.h"
 #include "interface/IWindow.h"
 #include "figures/Rook.h"
@@ -30,10 +31,76 @@ namespace
 		}
 		return takingMoves;
 	}
+
+	std::vector<FigureSetup> StandardSetup()
+	{
+		const std::array<FigureType, 8> figuresRow = {
+			FigureType::rook, FigureType::knight, FigureType::bishop, FigureType::queen,
+			FigureType::king, FigureType::bishop, FigureType::knight, FigureType::rook
+		};
+
+		std::vector<FigureSetup> setup;
+		for (int16_t x = 0; x < size::boardCellsX; x++)
+		{
+			setup.push_back({ figuresRow[x], PlayerColor::black, Pos(x, 0) });
+			setup.push_back({ FigureType::pawn, PlayerColor::black, Pos(x, 1) });
+			setup.push_back({ FigureType::pawn, PlayerColor::white, Pos(x, 6) });
+			setup.push_back({ figuresRow[x], PlayerColor::white, Pos(x, 7) });
+		}
+		return setup;
+	}
+
+	void ValidateSetup(const std::vector<FigureSetup>& setup)
+	{
+		for (PlayerColor color : { PlayerColor::white, PlayerColor::black })
+		{
+			auto isKing = [color](const FigureSetup& figure) {return figure.type == FigureType::king && figure.color == color; };
+			if (std::count_if(setup.begin(), setup.end(), isKing) != 1)
+			{
+				throw(std::exception("each player must have exactly one king"));
+			}
+		}
+
+		for (const auto& figure : setup)
+		{
+			const Pos pos = figure.pos;
+			if (pos.x < 0 || pos.x >= size::boardCellsX || pos.y < 0 || pos.y >= size::boardCellsY)
+			{
+				throw(std::exception("figure outside of the board"));
+			}
+			if (std::count_if(setup.begin(), setup.end(), [pos](const FigureSetup& other) {return other.pos == pos; }) != 1)
+			{
+				throw(std::exception("two figures on the same cell"));
+			}
+		}
+	}
+
+	IFigurePtr CreateFigure(const FigureSetup& figure, const TexturesMap& textures)
+	{
+		const Size size = Size(size::cellSizeXPix, size::cellSizeYPix);
+		const std::string color = figure.color == PlayerColor::white ? "white" : "black";
+		switch (figure.type)
+		{
+		case FigureType::pawn: return std::make_shared<Pawn>(*textures.at(color + "Pawn"), figure.pos, size);
+		case FigureType::rook: return std::make_shared<Rook>(*textures.at(color + "Rook"), figure.pos, size);
+		case FigureType::knight: return std::make_shared<Knight>(*textures.at(color + "Knight"), figure.pos, size);
+		case FigureType::bishop: return std::make_shared<Bishop>(*textures.at(color + "Bishop"), figure.pos, size);
+		case FigureType::queen: return std::make_shared<Queen>(*textures.at(color + "Queen"), figure.pos, size);
+		case FigureType::king: return std::make_shared<King>(*textures.at(color + "King"), figure.pos, size);
+		default: throw(std::exception("unknown figure type"));
+		}
+	}
 }
 
-Board::Board(std::array<ICellPtr, 64> cells, TexturesMap& textures)
+Board::Board(std::array<ICellPtr, 64> cells, TexturesMap& textures) :
+	Board(std::move(cells), textures, StandardSetup())
 {
+}
+
+Board::Board(std::array<ICellPtr, 64> cells, TexturesMap& textures, std::vector<FigureSetup> setup) :
+	m_setup(std::move(setup))
+{
+	ValidateSetup(m_setup);
 	CreateBoard(cells);
 }
 
@@ -167,8 +234,16 @@ void Board::MoveCurrentFiguresToNewCell(Pos mouseCell, IPlayerPtr& opponent)
 
 void Board::CreateFigures(TexturesMap& textures, IPlayerPtr& white, IPlayerPtr& black)
 {
-	CreateWhite(textures);
-	CreateBlack(textures);
+	for (const auto& setup : m_setup)
+	{
+		const IFigurePtr figure = CreateFigure(setup, textures);
+		m_figures[setup.color].push_back(figure);
+		m_board[setup.pos.x][setup.pos.y]->SetFigure(figure);
+		if (setup.type == FigureType::king)
+		{
+			(setup.color == PlayerColor::white ? m_whiteKing : m_blackKing) = figure;
+		}
+	}
 	white->AddFigures(m_figures[PlayerColor::white], m_whiteKing);
 	black->AddFigures(m_figures[PlayerColor::black], m_blackKing);
 }
@@ -313,109 +388,6 @@ void Board::CreateBoard(std::array<ICellPtr, 64>& cells)
 			row.push_back(std::move(cells[cellIndex]));
 		}
 		m_board.push_back(std::move(row));
-	}
-}
-
-namespace
-{
-	struct WhiteStartingIndex
-	{
-		Pos rook1 = Pos(0, 7);
-		Pos knight1 = Pos(1, 7);
-		Pos bishop1 = Pos(2, 7);
-		Pos queen = Pos(3, 7);
-		Pos king = Pos(4, 7);
-		Pos bishop2 = Pos(5, 7);
-		Pos knight2 = Pos(6, 7);
-		Pos rook2 = Pos(7, 7);
-	};
-
-	struct BlackStartingIndex
-	{
-		Pos rook1 = Pos(0, 0);
-		Pos knight1 = Pos(1, 0);
-		Pos bishop1 = Pos(2, 0);
-		Pos queen = Pos(3, 0);
-		Pos king = Pos(4, 0);
-		Pos bishop2 = Pos(5, 0);
-		Pos knight2 = Pos(6, 0);
-		Pos rook2 = Pos(7, 0);
-	};
-}
-
-void Board::CreateWhite(TexturesMap& textures)
-{
-	Size size = Size(static_cast<uint16_t>(size::cellSizeXPix), static_cast<uint16_t>(size::cellSizeYPix));
-	WhiteStartingIndex startingIndex;
-
-	const int pawnStartRow = 6;
-
-	for (int i = 0; i < size::boardCellsX; i++)
-	{
-		const auto& figure = m_figures[PlayerColor::white].emplace_back(std::make_shared<Pawn>(*textures["whitePawn"], Pos(i, pawnStartRow), size));
-		m_board[i][pawnStartRow]->SetFigure(figure);
-	}
-	const auto& whiteRook1 = m_figures[PlayerColor::white].emplace_back(std::make_shared<Rook>(*textures["whiteRook"], startingIndex.rook1, size));
-	m_board[startingIndex.rook1.x][startingIndex.rook1.y]->SetFigure(whiteRook1);
-
-	const auto& whiteKnight1 = m_figures[PlayerColor::white].emplace_back(std::make_shared<Knight>(*textures["whiteKnight"], startingIndex.knight1, size));
-	m_board[startingIndex.knight1.x][startingIndex.knight1.y]->SetFigure(whiteKnight1);
-
-	const auto& whiteBishop1 = m_figures[PlayerColor::white].emplace_back(std::make_shared<Bishop>(*textures["whiteBishop"], startingIndex.bishop1, size));
-	m_board[startingIndex.bishop1.x][startingIndex.bishop1.y]->SetFigure(whiteBishop1);
-
-	const auto& whiteQueen = m_figures[PlayerColor::white].emplace_back(std::make_shared<Queen>(*textures["whiteQueen"], startingIndex.queen, size));
-	m_board[startingIndex.queen.x][startingIndex.queen.y]->SetFigure(whiteQueen);
-
-	const auto& whiteKing = m_figures[PlayerColor::white].emplace_back(std::make_shared<King>(*textures["whiteKing"], startingIndex.king, size));
-	m_board[startingIndex.king.x][startingIndex.king.y]->SetFigure(whiteKing);
-	m_whiteKing = whiteKing;
-
-	const auto& whiteBishop2 = m_figures[PlayerColor::white].emplace_back(std::make_shared<Bishop>(*textures["whiteBishop"], startingIndex.bishop2, size));
-	m_board[startingIndex.bishop2.x][startingIndex.bishop2.y]->SetFigure(whiteBishop2);
-
-	const auto& whiteKnight2 = m_figures[PlayerColor::white].emplace_back(std::make_shared<Knight>(*textures["whiteKnight"], startingIndex.knight2, size));
-	m_board[startingIndex.knight2.x][startingIndex.knight2.y]->SetFigure(whiteKnight2);
-
-	const auto& whiteRook2 = m_figures[PlayerColor::white].emplace_back(std::make_shared<Rook>(*textures["whiteRook"], startingIndex.rook2, size));
-	m_board[startingIndex.rook2.x][startingIndex.rook2.y]->SetFigure(whiteRook2);
-}
-
-void Board::CreateBlack(TexturesMap& textures)
-{
-	BlackStartingIndex startingIndex;
-	Size size = Size(static_cast<uint16_t>(size::cellSizeXPix), static_cast<uint16_t>(size::cellSizeYPix));
-
-	const int pawnStartRow = 1;
-
-	const auto& blackRook1 = m_figures[PlayerColor::black].emplace_back(std::make_shared<Rook>(*textures["blackRook"], startingIndex.rook1, size));
-	m_board[startingIndex.rook1.x][startingIndex.rook1.y]->SetFigure(blackRook1);
-
-	const auto& blackKnight1 = m_figures[PlayerColor::black].emplace_back(std::make_shared<Knight>(*textures["blackKnight"], startingIndex.knight1, size));
-	m_board[startingIndex.knight1.x][startingIndex.knight1.y]->SetFigure(blackKnight1);
-
-	const auto& blackBishop1 = m_figures[PlayerColor::black].emplace_back(std::make_shared<Bishop>(*textures["blackBishop"], startingIndex.bishop1, size));
-	m_board[startingIndex.bishop1.x][startingIndex.bishop1.y]->SetFigure(blackBishop1);
-
-	const auto& blackQueen = m_figures[PlayerColor::black].emplace_back(std::make_shared<Queen>(*textures["blackQueen"], startingIndex.queen, size));
-	m_board[startingIndex.queen.x][startingIndex.queen.y]->SetFigure(blackQueen);
-
-	const auto& blackKing = m_figures[PlayerColor::black].emplace_back(std::make_shared<King>(*textures["blackKing"], startingIndex.king, size));
-	m_board[startingIndex.king.x][startingIndex.king.y]->SetFigure(blackKing);
-	m_blackKing = blackKing;
-
-	const auto& blackBishop2 = m_figures[PlayerColor::black].emplace_back(std::make_shared<Bishop>(*textures["blackBishop"], startingIndex.bishop2, size));
-	m_board[startingIndex.bishop2.x][startingIndex.bishop2.y]->SetFigure(blackBishop2);
-
-	const auto& blackKnight2 = m_figures[PlayerColor::black].emplace_back(std::make_shared<Knight>(*textures["blackKnight"], startingIndex.knight2, size));
-	m_board[startingIndex.knight2.x][startingIndex.knight2.y]->SetFigure(blackKnight2);
-
-	const auto& blackRook2 = m_figures[PlayerColor::black].emplace_back(std::make_shared<Rook>(*textures["blackRook"], startingIndex.rook2, size));
-	m_board[startingIndex.rook2.x][startingIndex.rook2.y]->SetFigure(blackRook2);
-	for (int i = 0; i < size::boardCellsX; i++)
-	{
-		const auto& blackPawn = m_figures[PlayerColor::black].emplace_back(std::make_shared<Pawn>(*textures["blackPawn"], Pos(i, pawnStartRow), size));
-		m_board[i][pawnStartRow]->SetFigure(blackPawn);
 	}
 }
 

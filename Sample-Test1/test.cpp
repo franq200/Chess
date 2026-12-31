@@ -317,6 +317,19 @@ protected:
 		EXPECT_CALL(dynamic_cast<TextureMock&>(*texturesMock.at(name)), GetTexture()).Times(times).WillRepeatedly(testing::Return(nullptr));
 	}
 
+	Board CreateBoard(const std::vector<FigureSetup>& setup)
+	{
+		Board board(functions::CreateCells(), texturesMock, setup);
+		board.CreateFigures(texturesMock, whitePlayer, blackPlayer);
+		return board;
+	}
+
+	bool CanMove(Board& board, PlayerColor color, Pos from, Pos to)
+	{
+		board.SetCurrentFigure(from, color);
+		return board.IsMovePossible(to);
+	}
+
 	IPlayerPtr whitePlayer = std::make_unique<Player>();
 	IPlayerPtr blackPlayer = std::make_unique<Player>();
 };
@@ -353,6 +366,87 @@ TEST_F(BoardSetupTest, StandardSetupUsesTextureOfEachFigure)
 
 	Board board(functions::CreateCells(), texturesMock);
 	board.CreateFigures(texturesMock, whitePlayer, blackPlayer);
+}
+
+TEST_F(BoardSetupTest, CustomSetupHasOnlyGivenFigures)
+{
+	Board board = CreateBoard({
+		{ FigureType::king, PlayerColor::white, Pos(4, 7) },
+		{ FigureType::queen, PlayerColor::white, Pos(1, 2) },
+		{ FigureType::king, PlayerColor::black, Pos(0, 0) }
+	});
+
+	EXPECT_EQ(DrawBoard(board),
+		"k.......\n"
+		"........\n"
+		".Q......\n"
+		"........\n"
+		"........\n"
+		"........\n"
+		"........\n"
+		"....K...\n");
+	EXPECT_EQ(whitePlayer->GetFigures().size(), 2);
+	EXPECT_EQ(blackPlayer->GetFigures().size(), 1);
+}
+
+// White rook on e2 stands between its king on e1 and black rook on e8.
+class PinnedRookTest : public BoardSetupTest
+{
+protected:
+	const std::vector<FigureSetup> pinnedRook = {
+		{ FigureType::king, PlayerColor::white, Pos(4, 7) },
+		{ FigureType::rook, PlayerColor::white, Pos(4, 6) },
+		{ FigureType::rook, PlayerColor::black, Pos(4, 0) },
+		{ FigureType::king, PlayerColor::black, Pos(0, 0) }
+	};
+};
+
+TEST_F(PinnedRookTest, MovesOnlyAlongPinLine)
+{
+	Board board = CreateBoard(pinnedRook);
+
+	EXPECT_TRUE(CanMove(board, PlayerColor::white, Pos(4, 6), Pos(4, 3)));
+	EXPECT_TRUE(CanMove(board, PlayerColor::white, Pos(4, 6), Pos(4, 0)));
+	EXPECT_FALSE(CanMove(board, PlayerColor::white, Pos(4, 6), Pos(3, 6)));
+}
+
+TEST_F(PinnedRookTest, TakingRemovesFigureFromOpponent)
+{
+	Board board = CreateBoard(pinnedRook);
+
+	ASSERT_TRUE(CanMove(board, PlayerColor::white, Pos(4, 6), Pos(4, 0)));
+	board.MoveCurrentFiguresToNewCell(Pos(4, 0), blackPlayer);
+
+	EXPECT_EQ(DrawBoard(board),
+		"k...R...\n"
+		"........\n"
+		"........\n"
+		"........\n"
+		"........\n"
+		"........\n"
+		"........\n"
+		"....K...\n");
+	EXPECT_EQ(blackPlayer->GetFigures().size(), 1);
+}
+
+TEST_F(BoardSetupTest, InvalidSetupThrows)
+{
+	const FigureSetup whiteKing = { FigureType::king, PlayerColor::white, Pos(4, 7) };
+	const FigureSetup blackKing = { FigureType::king, PlayerColor::black, Pos(4, 0) };
+	const std::map<std::string, std::vector<FigureSetup>> invalidSetups = {
+		{ "empty", {} },
+		{ "no white king", { blackKing } },
+		{ "no black king", { whiteKing } },
+		{ "two white kings", { whiteKing, blackKing, { FigureType::king, PlayerColor::white, Pos(0, 7) } } },
+		{ "two figures on one cell", { whiteKing, blackKing, { FigureType::rook, PlayerColor::white, Pos(4, 0) } } },
+		{ "x outside of the board", { whiteKing, blackKing, { FigureType::rook, PlayerColor::white, Pos(8, 0) } } },
+		{ "y outside of the board", { whiteKing, blackKing, { FigureType::rook, PlayerColor::white, Pos(0, -1) } } }
+	};
+
+	for (const auto& [name, setup] : invalidSetups)
+	{
+		EXPECT_THROW(Board(functions::CreateCells(), texturesMock, setup), std::exception) << name;
+	}
 }
 
 class PlayerTest : public BasicChessTests
