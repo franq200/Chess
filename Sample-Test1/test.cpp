@@ -36,20 +36,20 @@ namespace
 	TexturesMap CreateTextures()
 	{
 		TexturesMap textures;
-		textures["blackPawn"] = std::make_unique<TextureMock>();
-		textures["blackQueen"] = std::make_unique<TextureMock>();
-		textures["blackKing"] = std::make_unique<TextureMock>();
-		textures["blackKnight"] = std::make_unique<TextureMock>();
-		textures["blackRook"] = std::make_unique<TextureMock>();
-		textures["blackBishop"] = std::make_unique<TextureMock>();
-		textures["whitePawn"] = std::make_unique<TextureMock>();
-		textures["whiteQueen"] = std::make_unique<TextureMock>();
-		textures["whiteKing"] = std::make_unique<TextureMock>();
-		textures["whiteKnight"] = std::make_unique<TextureMock>();
-		textures["whiteRook"] = std::make_unique<TextureMock>();
-		textures["whiteBishop"] = std::make_unique<TextureMock>();
-		textures["boardGrey"] = std::make_unique<TextureMock>();
-		textures["boardRed"] = std::make_unique<TextureMock>();
+		textures["blackPawn"] = std::make_unique<testing::NiceMock<TextureMock>>();
+		textures["blackQueen"] = std::make_unique<testing::NiceMock<TextureMock>>();
+		textures["blackKing"] = std::make_unique<testing::NiceMock<TextureMock>>();
+		textures["blackKnight"] = std::make_unique<testing::NiceMock<TextureMock>>();
+		textures["blackRook"] = std::make_unique<testing::NiceMock<TextureMock>>();
+		textures["blackBishop"] = std::make_unique<testing::NiceMock<TextureMock>>();
+		textures["whitePawn"] = std::make_unique<testing::NiceMock<TextureMock>>();
+		textures["whiteQueen"] = std::make_unique<testing::NiceMock<TextureMock>>();
+		textures["whiteKing"] = std::make_unique<testing::NiceMock<TextureMock>>();
+		textures["whiteKnight"] = std::make_unique<testing::NiceMock<TextureMock>>();
+		textures["whiteRook"] = std::make_unique<testing::NiceMock<TextureMock>>();
+		textures["whiteBishop"] = std::make_unique<testing::NiceMock<TextureMock>>();
+		textures["boardGrey"] = std::make_unique<testing::NiceMock<TextureMock>>();
+		textures["boardRed"] = std::make_unique<testing::NiceMock<TextureMock>>();
 		return textures;
 	}
 }
@@ -256,6 +256,97 @@ TEST_F(BoardTest, jjjj)
 	Board board = CreateSut();
 
 	board.IsCellOccupied(Pos(0, 0), std::move(white));
+}
+
+class BoardSetupTest : public BasicChessTests
+{
+protected:
+	IFigurePtr FigureAt(const IPlayerPtr& player, Pos pos)
+	{
+		for (const auto& figure : player->GetFigures())
+		{
+			if (figure->GetPosition() == pos)
+			{
+				return figure;
+			}
+		}
+		return nullptr;
+	}
+
+	// The number of moves on an empty board tells apart figures which have no Is...() method.
+	void ExpectFigureWithMoves(const IPlayerPtr& player, Pos pos, size_t movesOnEmptyBoard)
+	{
+		IFigurePtr figure = FigureAt(player, pos);
+		ASSERT_TRUE(figure != nullptr) << "no figure at " << pos.x << "," << pos.y;
+		EXPECT_EQ(figure->CalculatePossibleMoves({}, {}).size(), movesOnEmptyBoard) << "figure at " << pos.x << "," << pos.y;
+	}
+
+	void ExpectStandardFigures(const IPlayerPtr& player, int16_t figuresRow, int16_t pawnsRow)
+	{
+		const size_t knightMoves = 3;
+		const size_t bishopMoves = 7;
+		const size_t rookMoves = 14;
+		const size_t queenMoves = 21;
+		const size_t kingMoves = 5;
+
+		EXPECT_EQ(player->GetFigures().size(), 16);
+		ExpectFigureWithMoves(player, Pos(0, figuresRow), rookMoves);
+		ExpectFigureWithMoves(player, Pos(1, figuresRow), knightMoves);
+		ExpectFigureWithMoves(player, Pos(2, figuresRow), bishopMoves);
+		ExpectFigureWithMoves(player, Pos(3, figuresRow), queenMoves);
+		ExpectFigureWithMoves(player, Pos(4, figuresRow), kingMoves);
+		ExpectFigureWithMoves(player, Pos(5, figuresRow), bishopMoves);
+		ExpectFigureWithMoves(player, Pos(6, figuresRow), knightMoves);
+		ExpectFigureWithMoves(player, Pos(7, figuresRow), rookMoves);
+		for (int16_t x = 0; x < 8; x++)
+		{
+			IFigurePtr pawn = FigureAt(player, Pos(x, pawnsRow));
+			ASSERT_TRUE(pawn != nullptr) << "no figure at " << x << "," << pawnsRow;
+			EXPECT_TRUE(pawn->IsPawn());
+		}
+	}
+
+	void ExpectTextureUsed(const std::string& name, int times)
+	{
+		EXPECT_CALL(dynamic_cast<TextureMock&>(*texturesMock.at(name)), GetTexture()).Times(times).WillRepeatedly(testing::Return(nullptr));
+	}
+
+	IPlayerPtr whitePlayer = std::make_unique<Player>();
+	IPlayerPtr blackPlayer = std::make_unique<Player>();
+};
+
+TEST_F(BoardSetupTest, StandardSetupHasAllFiguresOnTheirCells)
+{
+	Board board(functions::CreateCells(), texturesMock);
+	board.CreateFigures(texturesMock, whitePlayer, blackPlayer);
+
+	ExpectStandardFigures(whitePlayer, 7, 6);
+	ExpectStandardFigures(blackPlayer, 0, 1);
+	EXPECT_TRUE(FigureAt(whitePlayer, Pos(4, 7))->IsKing());
+	EXPECT_TRUE(FigureAt(blackPlayer, Pos(4, 0))->IsKing());
+	for (int16_t x = 0; x < 8; x++)
+	{
+		EXPECT_TRUE(board.IsCellOccupied(Pos(x, 7), whitePlayer));
+		EXPECT_TRUE(board.IsCellOccupied(Pos(x, 6), whitePlayer));
+		EXPECT_TRUE(board.IsCellOccupied(Pos(x, 1), blackPlayer));
+		EXPECT_TRUE(board.IsCellOccupied(Pos(x, 0), blackPlayer));
+	}
+}
+
+TEST_F(BoardSetupTest, StandardSetupUsesTextureOfEachFigure)
+{
+	for (const std::string color : { "white", "black" })
+	{
+		ExpectTextureUsed(color + "Pawn", 8);
+		ExpectTextureUsed(color + "Rook", 2);
+		ExpectTextureUsed(color + "Knight", 2);
+		ExpectTextureUsed(color + "Bishop", 2);
+		ExpectTextureUsed(color + "Queen", 1);
+		ExpectTextureUsed(color + "King", 1);
+	}
+
+	Board board(functions::CreateCells(), texturesMock);
+	board.CreateFigures(texturesMock, whitePlayer, blackPlayer);
 }
 
 class PlayerTest : public BasicChessTests
