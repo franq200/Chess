@@ -30,6 +30,12 @@ Gra w szachy w C++, SFML do grafiki, GoogleTest do testów i mocki
 - Pierwszy build na nowej maszynie buduje SFML ze źródeł (kilka minut). Żeby to przyspieszyć na
   kolejnej maszynie, można ustawić `VCPKG_BINARY_SOURCES` na wspólny katalog z cache.
 
+## Superpowers
+- Podczas wykonywania planu Superpowers możesz commitować tak, jak przewiduje skill, ale tylko na branchu
+  zadania, nigdy na `main`. Poza tym nadal obowiązuje zasada „Nie commituj sam”.
+- Nie twórz worktree. Pracuj na branchu zadania.
+- Po każdym kroku planu pokaż diff, zatrzymaj się i czekaj na moje review.
+
 ## Log błędów
 - Ścieżka: ai-log.md
 - Dodajesz wpis tylko jeśli ci powiem
